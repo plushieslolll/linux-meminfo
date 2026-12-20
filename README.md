@@ -22,3 +22,7 @@ Replace example.txt with your own input or pipe text to the script.
 ## Test
 
 Run `python3 test_cli.py` to check the command line examples.
+
+## Input notes
+
+Saved meminfo samples may contain extra whitespace after the kB unit. The parser now checks the individual fields instead of matching the end of the raw line.

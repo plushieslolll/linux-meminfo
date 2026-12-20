@@ -4,8 +4,9 @@ import sys
 fields = {}
 for line in sys.stdin:
     key, _, value = line.partition(':')
-    if value.endswith(' kB\n') or value.endswith(' kB'):
-        fields[key] = int(value.split()[0])
+    parts = value.split()
+    if len(parts) == 2 and parts[1] == 'kB':
+        fields[key] = int(parts[0])
 for label, total, free in [('RAM', 'MemTotal', 'MemAvailable'), ('Swap', 'SwapTotal', 'SwapFree')]:
     if total not in fields or free not in fields:
         sys.exit('Missing '+total+' or '+free)

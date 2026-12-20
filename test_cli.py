@@ -15,6 +15,10 @@ class Cases(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), expected)
 
+    def test_regression(self):
+        self.check([], 'MemTotal: 2048 kB  \nMemAvailable: 1024 kB\t\nSwapTotal: 0 kB\nSwapFree: 0 kB ',
+                   'RAM: 1.0 MiB available of 2.0 MiB\nSwap: 0.0 MiB available of 0.0 MiB')
+
     def test_examples(self):
         self.check([], 'MemTotal: 2048 kB\nMemAvailable: 512 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB', 'RAM: 0.5 MiB available of 2.0 MiB\nSwap: 0.0 MiB available of 0.0 MiB')
         self.check([], '', None)
