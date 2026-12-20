@@ -19,6 +19,18 @@ class Cases(unittest.TestCase):
         self.check([], 'MemTotal: 2048 kB  \nMemAvailable: 1024 kB\t\nSwapTotal: 0 kB\nSwapFree: 0 kB ',
                    'RAM: 1.0 MiB available of 2.0 MiB\nSwap: 0.0 MiB available of 0.0 MiB')
 
+    def test_help(self):
+        for flag in ("-h", "--help"):
+            with self.subTest(flag=flag):
+                result = subprocess.run(
+                    [sys.executable, SCRIPT, flag], input="invalid input",
+                    capture_output=True, text=True, timeout=5,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"Usage: python3 {SCRIPT.name}", result.stdout)
+                self.assertIn("Example:", result.stdout)
+                self.assertEqual(result.stderr, "")
+
     def test_examples(self):
         self.check([], 'MemTotal: 2048 kB\nMemAvailable: 512 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB', 'RAM: 0.5 MiB available of 2.0 MiB\nSwap: 0.0 MiB available of 0.0 MiB')
         self.check([], '', None)
