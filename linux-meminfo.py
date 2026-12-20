@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Calculate available RAM and swap usage from Linux /proc/meminfo"""
 import sys
+
+if sys.argv[1:] in (["-h"], ["--help"]):
+    print("Usage: python3 linux-meminfo.py < /proc/meminfo")
+    print(__doc__)
+    print('Use python3 linux-meminfo.py < /proc/meminfo. MemAvailable estimates memory usable without swapping.')
+    print('Example: python3 linux-meminfo.py < example.txt')
+    sys.exit(0)
+
 fields = {}
 for line in sys.stdin:
     key, _, value = line.partition(':')
