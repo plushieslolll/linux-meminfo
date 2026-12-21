@@ -31,6 +31,17 @@ class Cases(unittest.TestCase):
                 self.assertIn("Example:", result.stdout)
                 self.assertEqual(result.stderr, "")
 
+    def test_input_boundaries(self):
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *[]], input='MemTotal: 1024 kB\nMemAvailable: 512 kB\n',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertTrue(result.stderr.strip())
+        self.assertEqual(result.stdout.strip(), '')
+        self.check([], 'Other: ? kB\nMemTotal: 1024 kB\nMemAvailable: 512 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB', 'RAM: 0.5 MiB available of 1.0 MiB\nSwap: 0.0 MiB available of 0.0 MiB')
+
     def test_examples(self):
         self.check([], 'MemTotal: 2048 kB\nMemAvailable: 512 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB', 'RAM: 0.5 MiB available of 2.0 MiB\nSwap: 0.0 MiB available of 0.0 MiB')
         self.check([], '', None)
