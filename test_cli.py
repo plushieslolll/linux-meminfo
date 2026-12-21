@@ -1,3 +1,4 @@
+import json
 import pathlib
 import subprocess
 import sys
@@ -41,6 +42,18 @@ class Cases(unittest.TestCase):
         self.assertTrue(result.stderr.strip())
         self.assertEqual(result.stdout.strip(), '')
         self.check([], 'Other: ? kB\nMemTotal: 1024 kB\nMemAvailable: 512 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB', 'RAM: 0.5 MiB available of 1.0 MiB\nSwap: 0.0 MiB available of 0.0 MiB')
+
+    def test_json_lines(self):
+        args = ['--jsonl']
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *args], input='MemTotal: 111 kB\nMemAvailable: 11 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        expected = [{'type': 'RAM', 'total_kib': 111, 'available_kib': 11},
+         {'type': 'Swap', 'total_kib': 0, 'available_kib': 0}]
+        self.assertEqual(rows, expected)
 
     def test_examples(self):
         self.check([], 'MemTotal: 2048 kB\nMemAvailable: 512 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB', 'RAM: 0.5 MiB available of 2.0 MiB\nSwap: 0.0 MiB available of 0.0 MiB')

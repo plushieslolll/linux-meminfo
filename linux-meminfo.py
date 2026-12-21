@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Calculate available RAM and swap usage from Linux /proc/meminfo"""
+import json
 import sys
 
+jsonl = sys.argv[1:2] == ['--jsonl']
+if jsonl:
+    del sys.argv[1]
+
 if sys.argv[1:] in (["-h"], ["--help"]):
-    print("Usage: python3 linux-meminfo.py < /proc/meminfo")
+    print("Usage: python3 linux-meminfo.py [--jsonl] < /proc/meminfo")
     print(__doc__)
+    print('Use --jsonl first for one JSON object per result.')
     print('Use python3 linux-meminfo.py < /proc/meminfo. MemAvailable estimates memory usable without swapping.')
     print('Example: python3 linux-meminfo.py < example.txt')
     sys.exit(0)
@@ -30,4 +36,11 @@ for label, total, free in pairs:
         sys.exit('Invalid memory counters')
 for label, total, free in pairs:
     size, spare = fields[total], fields[free]
-    print(f'{label}: {spare/1024:.1f} MiB available of {size/1024:.1f} MiB')
+    if jsonl:
+        print(json.dumps({
+            'type': label,
+            'total_kib': size,
+            'available_kib': spare,
+        }, allow_nan=False))
+    else:
+        print(f'{label}: {spare/1024:.1f} MiB available of {size/1024:.1f} MiB')
